@@ -61,6 +61,6 @@ EMS
           - SiteName
           - InstanceType
           - MGMTSubnet
-		      - BNEMSManagementIP          -
+		  - BNEMSManagementIP          -
           - SecurityGroupID
           - KeyPairName
