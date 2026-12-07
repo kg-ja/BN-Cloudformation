@@ -56,6 +56,7 @@ SBC SA
 
 		  
 SBC-EMS
+
           - AvailabilityZone
           - AMIChoice
           - SiteName
