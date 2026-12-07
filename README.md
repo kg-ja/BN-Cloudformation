@@ -53,6 +53,8 @@ SBC SA
           - SecurityGroupID
           - KeyPairName
           - BordernetIAMRole
+
+		  
 EMS
           - AvailabilityZone
           - AMIChoice
