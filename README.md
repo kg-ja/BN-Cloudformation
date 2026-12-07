@@ -55,7 +55,7 @@ SBC SA
           - BordernetIAMRole
 
 		  
-EMS
+SBC-EMS
           - AvailabilityZone
           - AMIChoice
           - SiteName
