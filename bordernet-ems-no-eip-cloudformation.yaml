@@ -1,0 +1,178 @@
+AWSTemplateFormatVersion: 2010-09-09
+Description: AWS Cloud Formation template to launch SBC EMS
+Parameters:
+  AvailabilityZone:
+    Description: select the Availability Zone to launch the Instance
+    Type: 'AWS::EC2::AvailabilityZone::Name'
+    Default: us-east-1a
+
+  InstanceType:
+    Type: String
+    Default: c6i.2xlarge
+    AllowedValues:     
+      - c6i.xlarge
+      - c6i.2xlarge
+      - c6i.4xlarge
+      - c6i.9xlarge
+      - c6i.18xlarge   
+    Description: The instance type for ec2 instance
+      
+  AMIChoice:
+    Type: AWS::EC2::Image::Id
+    Description: AMI used for ec2 instance
+    Default: ami-0f9138d2171c1b3e0
+    
+  
+  SiteName:
+    Type: String
+    Default: replace-me-with-uniquename
+    Description: Enter the site name (e.g., toronto, nyc, london)
+    AllowedPattern: '[a-zA-Z0-9-]+'
+  
+      
+  MGMTSubnet:
+    Description: Choose the MGMT subnet to attach with the EC2 Instance
+    Type: 'AWS::EC2::Subnet::Id'
+    
+  BNEMSManagementIP:
+    Type: String
+    Default: replace me with IP
+    Description: Management IP assigned to BN EMS
+
+  
+  SecurityGroupID:
+    Description: Select the Security Group for EC2 Instance
+    Type: 'AWS::EC2::SecurityGroup::Id'
+   
+  KeyPairName:
+    Description: Select the key pair for EC2 Instance
+    Type: 'AWS::EC2::KeyPair::KeyName'
+  
+  
+
+
+  
+  
+Metadata:
+  'AWS::CloudFormation::Interface':
+    ParameterGroups:
+      - Label:
+          default: Network Configuration
+        Parameters:
+          - AMIChoice
+          - SiteName
+          - AvailabilityZone
+          - InstanceType          
+          - MGMTSubnet
+          - BNEMSManagementIP
+          - SecurityGroupID
+          - KeyPairName
+          
+    ParameterLabels:
+      SecurityGroupID:
+        default: SecurityGroup
+Resources:
+  BNHARole:
+    Type: 'AWS::IAM::Role'
+    Properties:
+      RoleName: !Sub '${SiteName}-BNEMS'
+      AssumeRolePolicyDocument:
+        Version: 2012-10-17
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service:
+                - ec2.amazonaws.com
+            Action:
+              - 'sts:AssumeRole'
+      Path: /
+  RolePolicies:
+    Type: 'AWS::IAM::Policy'
+    Properties:
+      PolicyName: root
+      PolicyDocument:
+        Version: 2012-10-17
+        Statement:
+          - Action:
+              - 'ec2:AssignPrivateIpAddresses'
+              - 'ec2:DescribeInstances'
+              - 'iam:ListRoles'
+            Effect: Allow
+            Resource: '*'
+      Roles:
+        - !Ref BNHARole
+  BNInstanceProfile:
+    Type: 'AWS::IAM::InstanceProfile'
+    Properties:
+      Path: /
+      Roles:
+        - !Ref BNHARole
+  
+  EMSEth0:
+    Type: 'AWS::EC2::NetworkInterface'
+    Properties:
+      Description: BNEMS-MGMT
+      GroupSet:
+        - !Ref SecurityGroupID
+      PrivateIpAddresses:
+        - PrivateIpAddress: !Ref BNEMSManagementIP
+          Primary: 'true'
+      SourceDestCheck: 'true'
+      SubnetId: !Ref MGMTSubnet
+      Tags:
+        - Key: Name
+          Value: !Sub '${SiteName}-BNEMS-MGMT'
+        - Key: Interface
+          Value: !Sub '${SiteName}-EMSEth0'
+ 
+  
+
+  EMSInstance:
+    Type: 'AWS::EC2::Instance'
+    Properties:
+      AvailabilityZone: !Ref AvailabilityZone
+      InstanceType: !Ref InstanceType
+      MetadataOptions:
+        HttpTokens: required        
+        HttpEndpoint: enabled
+      IamInstanceProfile: !Ref BNInstanceProfile     
+      NetworkInterfaces:
+        - NetworkInterfaceId: !Ref EMSEth0
+          DeviceIndex: '0'
+      ImageId: !Ref AMIChoice
+      KeyName: !Ref KeyPairName
+      Tags:
+        - Key: Name
+          Value: !Sub '${SiteName}-EnghouseSBC-EMS'
+      UserData:
+         Fn::Base64: 
+          !Sub |
+              #!/bin/bash              
+              sed -i "s/.*PasswordAuthentication.*/PasswordAuthentication yes/g" /etc/ssh/sshd_config
+              sudo service sshd restart
+              cd /tmp
+              wget https://github.com/kg-ja/myscripts-enghouse/raw/main/ems_basic_info.sh
+              chmod 755 ems_basic_info.sh
+              cp ems_basic_info.sh /home/
+          
+      
+
+Outputs:
+   EMSInstanceID:
+    Value: !Ref EMSInstance
+    Description: The Instance ID of the created EMS Instance
+    
+   AMIID:
+    Value: !Ref AMIChoice
+    Description: The AMI ID of the created EMS Instance
+          
+   SecurityGroupId:
+    Value: !Ref SecurityGroupID
+    Description: The securityg group id of the created EMS instance  
+   EMSWEBLOGIN:
+    Value: !Join [ "", [ 'https://', !Ref BNEMSManagementIP, ':8443'] ]
+    Description: The GUI address to login to EMS emsadmin/emsadm
+   EMSUtilityIP:
+    Value: !GetAtt EMSInstance.PrivateIp
+    Description: The Private IP address of the EMS instance root/m4bnEt01
+   

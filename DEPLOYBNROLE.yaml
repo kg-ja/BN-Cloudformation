@@ -1,0 +1,62 @@
+AWSTemplateFormatVersion: 2010-09-09
+Description: AWS Cloud Formation template to create BN HA Role
+Parameters:
+  AvailabilityZone:
+    Description: select the Availability Zone to launch the SBC Instance
+    Type: 'AWS::EC2::AvailabilityZone::Name'  
+    Default: us-east-1a
+ 
+Resources:
+
+  BordernetRole:
+    Type: 'AWS::IAM::Role'
+    Properties:
+      RoleName: BordernetRoleEC2
+      AssumeRolePolicyDocument:
+        Version: 2012-10-17
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service:
+                - ec2.amazonaws.com
+            Action:
+              - 'sts:AssumeRole'
+      Path: /
+  RolePolicies:
+    Type: 'AWS::IAM::Policy'
+    Properties:
+      PolicyName: root
+      PolicyDocument:
+        Version: 2012-10-17
+        Statement:
+          - Action:
+              - 'ec2:AssignPrivateIpAddresses'
+              - 'ec2:UnassignPrivateIpAddresses'
+              - 'ec2:DescribeNetworkInterfaces'
+              - 'ec2:DescribeSubnets'
+              - 'ec2:DescribeSecurityGroups'
+              - 'ec2:DescribeAddresses'
+              - 'ec2:DescribeInstances'
+              - 'ec2:DescribeInstanceAttribute'
+              - 'ec2:ModifyInstanceAttribute'
+              - 'ec2:StopInstances'
+              - 'ec2:StartInstances'
+              - 'ec2:AllocateAddress'
+              - 'ec2:AssociateAddress'
+              - 'ec2:RunInstances'
+              - 'ec2:CreateTags'
+              - 'ec2:CreateNetworkInterface'
+              - 'ec2:AttachNetworkInterface'
+              - 'ec2:DetachNetworkInterface'
+              - 'ec2:DeleteNetworkInterface'
+              - 'ec2:DisassociateAddress'
+              - 'ec2:ReleaseAddress'
+              - 'ec2:TerminateInstances'
+              - 'iam:ListRoles'
+              - 'iam:PassRole'
+            Effect: Allow
+            Resource: '*'
+      Roles:
+        - !Ref BordernetRole
+
+  
