@@ -16,7 +16,7 @@ You will be prompted to enter all of the below Parameters:
 
 You will be prompted to enter all of the below Parameters:
 
-SBC HA
+SBC HA - bordernet-sbc-HA-no-eip-cloudformation.yaml
 
           - AvailabilityZone
           - AMIChoice
@@ -38,7 +38,7 @@ SBC HA
           - KeyPairName
           - BordernetIAMRole
 		  
-SBC SA
+SBC Stand Alone -bordernet-sbc-SA-no-eip-cloudformation.yaml
 
           - AvailabilityZone
           - AMIChoice
@@ -55,7 +55,7 @@ SBC SA
           - BordernetIAMRole
 
 		  
-SBC-EMS
+SBC-EMS - bordernet-sbc-SA-no-eip-cloudformation.yaml
 
           - AvailabilityZone
           - AMIChoice
