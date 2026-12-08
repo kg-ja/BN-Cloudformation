@@ -329,7 +329,7 @@ Outputs:
     Description: The Instance ID of the created SBC Primary Instance
   BN1UtilityIP:
     Value: !GetAtt BN1Instance.PrivateIp
-    Description: The Private MGMT Utility IP address of the SBC Primary Instance sysadmin/dia10gic
+    Description: The Private MGMT Utility IP address of the SBC Primary Instance 
     
   BN1WEBLOGIN:
     Value: !Join [ "", [ 'https://', !Ref BN1ManagementUtilityIP] ]
@@ -342,7 +342,7 @@ Outputs:
     Description: The Instance ID of the created SBC Secondary Instance
   BN2UtilityIP:
     Value: !GetAtt BN2Instance.PrivateIp
-    Description: The Private MGMT Utility IP address of the SBC Secondary instance sysadmin/dia10gic
+    Description: The Private MGMT Utility IP address of the SBC Secondary instance 
     
   BN2WEBLOGIN:
     Value: !Join [ "", [ 'https://', !Ref BN2ManagementUtilityIP] ]
