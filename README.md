@@ -1,7 +1,7 @@
 # BN-Cloudformation
 Cloudformation script for SBC and SBC-EMS
 
-All scripts require customer to have vpc, subnets, security group, specific sbc ec2 role, key pair (mandatory) already defined
+All scripts require customer to have vpc, subnets, security group, specific sbc ec2 role, key pair (mandatory) already defined.
 SBC will be in one Availability Zone with shared subnets. 
 
 Note for HA SBC secondary IPs for traffic subnets(floating IPs) is what is configured in GUI and used for sending receiving traffic
