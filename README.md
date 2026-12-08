@@ -55,7 +55,7 @@ SBC Stand Alone -bordernet-sbc-SA-no-eip-cloudformation.yaml
           - BordernetIAMRole
 
 		  
-SBC-EMS - bordernet-sbc-SA-no-eip-cloudformation.yaml
+SBC-EMS - bordernet-ems-no-eip-cloudformation.yaml
 
           - AvailabilityZone
           - AMIChoice
