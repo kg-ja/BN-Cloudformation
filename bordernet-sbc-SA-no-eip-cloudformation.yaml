@@ -211,7 +211,7 @@ Outputs:
     Description: The AMI ID of the created SBC Instance
   BN1UtilityIP:
     Value: !GetAtt BN1Instance.PrivateIp
-    Description: The Private MGMT Utility IP address of the SBC Instance sysadmin/dia10gic
+    Description: The Private MGMT Utility IP address of the SBC Instance 
   
   BNPublicTraffic:
     Value: !GetAtt BN1Eth1.PrimaryPrivateIpAddress   
