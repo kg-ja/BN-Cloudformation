@@ -14,8 +14,6 @@ If you do not have an EC2 role specific for SBC you can run DEPLOY BN ROLE cloud
 
 You will be prompted to enter all of the below Parameters:
 
-You will be prompted to enter all of the below Parameters:
-
 SBC HA - bordernet-sbc-HA-no-eip-cloudformation.yaml
 
           - AvailabilityZone
