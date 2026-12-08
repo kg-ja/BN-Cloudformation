@@ -1,0 +1,366 @@
+AWSTemplateFormatVersion: 2010-09-09
+Description: AWS Cloud Formation template to launch HA SBC 
+Parameters:
+  AvailabilityZone:
+    Description: select the Availability Zone to launch the SBC Instance
+    Type: 'AWS::EC2::AvailabilityZone::Name'  
+ 
+  InstanceType:
+    Type: String
+    Default: c6i.2xlarge
+    AllowedValues:      
+      - c6i.xlarge
+      - c6i.2xlarge
+      - c6i.4xlarge
+      - c6i.9xlarge
+      - c6i.18xlarge
+    Description: The instance type for ec2 instance
+    
+  AMIChoice:
+    Type: AWS::EC2::Image::Id
+    Description: AMI used for ec2 instance
+    Default: ami-0b0ac966427f20924
+    
+  SiteName:
+    Type: String
+    Default: replace-me-with-uniquename
+    Description: Enter the site name (e.g., toronto, nyc, london)
+    AllowedPattern: '[a-zA-Z0-9-]+'
+ 
+  MGMTSubnet:
+    Description: Choose the MGMT subnet to attach with the EC2 Instance
+    Type: 'AWS::EC2::Subnet::Id'
+  BN1ManagementUtilityIP:
+    Type: String
+    Default: replace-me-with-ip
+    Description: Management Utility IP assigned to BN1 Primary SBC
+
+  BNManagementFloatingIP:
+    Type: String
+    Default: replace-me-with-ip
+    Description: Management floating IP initially assigned to BN1 Primary SBC
+
+  BN2ManagementUtilityIP:
+    Type: String
+    Default: replace-me-with-ip
+    Description: Management Utility IP assigned to BN2 Secondary SBC
+
+
+    
+  PublicSubnet:
+    Description: Choose the Public subnet to attach with the EC2 Instance
+    Type: 'AWS::EC2::Subnet::Id'
+    
+  BN1PublicTrafficIP:
+    Type: String
+    Default: replace-me-with-ip
+    Description: Static Traffic IP assigned to BN1 Primary SBC
+
+  BNPublicTrafficFloatingIP:
+    Type: String
+    Default: replace-me-with-ip
+    Description: Public Traffic floating IP initially assigned to BN1, this is where traffic is sent from and received
+
+
+  BN2PublicTrafficIP:
+    Type: String
+    Default: replace-me-with-ip
+    Description: Static Traffic IP assigned to  BN2 Secondary SBC
+    
+    
+    
+  PrivateSubnet:
+    Description: Choose the Private subnet to attach with the EC2 Instance 
+    Type: 'AWS::EC2::Subnet::Id'  
+    
+  BN1PrivateTrafficIP:
+    Type: String
+    Default: replace-me-with-ip
+    Description: Static Traffic IP assigned to BN1 Primary SBC
+
+  BNPrivateTrafficFloatingIP:
+    Type: String
+    Default: replace-me-with-ip
+    Description: Private Traffic floating IP initially assigned to BN1, this is where traffic is sent from and received
+
+  BN2PrivateTrafficIP:
+    Type: String
+    Default: replace-me-with-ip
+    Description: Static Traffic IP assigned to BN2 Secondary SBC   
+       
+   
+    
+  SecurityGroupID:
+    Description: Select the Security Group for EC2 Instance
+    Type: 'AWS::EC2::SecurityGroup::Id'
+    
+  KeyPairName:
+    Description: Select the key pair for EC2 Instance
+    Type: 'AWS::EC2::KeyPair::KeyName'
+    
+    
+  BordernetIAMRole:
+    Description: The ARN of an existing IAM Role to use for the SBC
+    Type: String
+    Default: replace-me-with-EC2Role
+   
+
+
+Metadata:
+  'AWS::CloudFormation::Interface':
+    ParameterGroups:
+      - Label:
+          default: Network Configuration
+        Parameters:
+          - AvailabilityZone
+          - AMIChoice
+          - SiteName
+          - InstanceType
+          - MGMTSubnet
+          - BN1ManagementUtilityIP
+          - BNManagementFloatingIP
+          - BN2ManagementUtilityIP
+          - PublicSubnet
+          - BN1PublicTrafficIP
+          - BNPublicTrafficFloatingIP
+          - BN2PublicTrafficIP
+          - PrivateSubnet
+          - BN1PrivateTrafficIP
+          - BNPrivateTrafficFloatingIP
+          - BN2PrivateTrafficIP
+          - SecurityGroupID
+          - KeyPairName
+    ParameterLabels:
+      SecurityGroupID:
+        default: SecurityGroup  
+        
+        
+Resources:
+
+  BNInstanceProfile:
+    Type: 'AWS::IAM::InstanceProfile'
+    Properties:
+      Path: /
+      Roles:
+        - !Ref BordernetIAMRole
+        
+  BN1Eth0:
+    Type: 'AWS::EC2::NetworkInterface'
+    Properties:
+      Description: BN1-MGMT
+      GroupSet:
+        - !Ref SecurityGroupID
+      PrivateIpAddresses:
+      - PrivateIpAddress: !Ref BN1ManagementUtilityIP
+        Primary: 'true'
+      - PrivateIpAddress: !Ref BNManagementFloatingIP
+        Primary: 'false'
+      SourceDestCheck: 'true'
+      SubnetId: !Ref MGMTSubnet
+      Tags:
+        - Key: Name
+          Value: !Sub '${SiteName}-BN1-MGMT'
+        - Key: Interface
+          Value: !Sub '${SiteName}-BN1Eth0'
+  BN1Eth1:
+    Type: 'AWS::EC2::NetworkInterface'
+    Properties:
+      Description: BN1-Public
+      GroupSet:
+        - !Ref SecurityGroupID
+        - !Ref SecurityGroupID
+      PrivateIpAddresses:
+      - PrivateIpAddress: !Ref BN1PublicTrafficIP
+        Primary: 'true'
+      - PrivateIpAddress: !Ref BNPublicTrafficFloatingIP
+        Primary: 'false'
+      SourceDestCheck: 'true'
+      SubnetId: !Ref PublicSubnet
+      Tags:
+        - Key: Name
+          Value: !Sub '${SiteName}-BN1-Public'
+        - Key: Interface
+          Value: !Sub '${SiteName}-BN1Eth1'
+  BN1Eth2:
+    Type: 'AWS::EC2::NetworkInterface'
+    Properties:
+      Description: BN1-Private
+      GroupSet:
+        - !Ref SecurityGroupID
+      SourceDestCheck: 'true'
+      PrivateIpAddresses:
+      - PrivateIpAddress: !Ref BN1PrivateTrafficIP
+        Primary: 'true'
+      - PrivateIpAddress: !Ref BNPrivateTrafficFloatingIP
+        Primary: 'false'
+      SubnetId: !Ref PrivateSubnet
+      Tags:
+        - Key: Name
+          Value: !Sub '${SiteName}-BN1-Private'
+        - Key: Interface
+          Value: !Sub '${SiteName}-BN1Eth2' 
+  BN2Eth0:
+    Type: 'AWS::EC2::NetworkInterface'
+    Properties:
+      Description: BN2-MGMT
+      GroupSet:
+        - !Ref SecurityGroupID   
+      PrivateIpAddress: !Ref BN2ManagementUtilityIP  
+      SourceDestCheck: 'true'
+      SubnetId: !Ref MGMTSubnet
+      Tags:
+        - Key: Name
+          Value: !Sub '${SiteName}-BN2-MGMT'
+        - Key: Interface
+          Value: !Sub '${SiteName}-BN2Eth0'
+  BN2Eth1:
+    Type: 'AWS::EC2::NetworkInterface'
+    Properties:
+      Description: BN2-Public
+      GroupSet:
+        - !Ref SecurityGroupID   
+      PrivateIpAddress: !Ref BN2PublicTrafficIP   
+      SourceDestCheck: 'true'
+      SubnetId: !Ref PublicSubnet
+      Tags:
+        - Key: Name
+          Value: !Sub '${SiteName}-BN2-Public'
+        - Key: Interface
+          Value: !Sub '${SiteName}-BN2Eth1'
+  BN2Eth2:
+     Type: 'AWS::EC2::NetworkInterface'
+     Properties:
+      Description: BN2-Private
+      GroupSet:
+        - !Ref SecurityGroupID
+      PrivateIpAddress: !Ref BN2PrivateTrafficIP
+      SourceDestCheck: 'true'      
+      SubnetId: !Ref PrivateSubnet
+      Tags:
+        - Key: Name
+          Value: !Sub '${SiteName}-BN2-Private'
+        - Key: Interface
+          Value: !Sub '${SiteName}-BN2Eth2'
+  
+  
+    
+
+  BN1Instance:
+    Type: 'AWS::EC2::Instance'    
+    Properties:
+      AvailabilityZone: !Ref AvailabilityZone
+      InstanceType: !Ref InstanceType
+      MetadataOptions:
+        HttpTokens: required        
+        HttpEndpoint: enabled
+      IamInstanceProfile: !Ref BNInstanceProfile     
+      NetworkInterfaces:
+        - NetworkInterfaceId: !Ref BN1Eth0
+          DeviceIndex: '0'
+        - NetworkInterfaceId: !Ref BN1Eth1
+          DeviceIndex: '1'
+        - NetworkInterfaceId: !Ref BN1Eth2
+          DeviceIndex: '2'
+      ImageId: !Ref AMIChoice
+      KeyName: !Ref KeyPairName       
+      Tags:
+        - Key: Name
+          Value: !Sub '${SiteName}-EnghouseSBC-PRIMARY'
+          
+      UserData:
+         Fn::Base64: 
+          !Sub |
+              #!/bin/bash              
+              sed -i "s/.*PasswordAuthentication.*/PasswordAuthentication yes/g" /etc/ssh/sshd_config
+              sudo service sshd restart
+              cd /tmp
+              wget https://github.com/kg-ja/myscripts-enghouse/raw/main/sbc_basic_info.sh
+              wget https://github.com/kg-ja/myscripts-enghouse/raw/main/glassfish_restart.sh
+              chmod 755 sbc_basic_info.sh glassfish_restart.sh
+              cp sbc_basic_info.sh /archive/home/sysadmin/
+              cp glassfish_restart.sh /archive/home/sysadmin/
+
+  BN2Instance:
+    Type: 'AWS::EC2::Instance'
+    Properties:
+      AvailabilityZone: !Ref AvailabilityZone
+      InstanceType: !Ref InstanceType
+      MetadataOptions:
+        HttpTokens: required        
+        HttpEndpoint: enabled
+      IamInstanceProfile: !Ref BNInstanceProfile   
+      NetworkInterfaces:
+        - NetworkInterfaceId: !Ref BN2Eth0
+          DeviceIndex: '0'
+        - NetworkInterfaceId: !Ref BN2Eth1
+          DeviceIndex: '1'
+        - NetworkInterfaceId: !Ref BN2Eth2
+          DeviceIndex: '2'
+      ImageId: !Ref AMIChoice
+      KeyName: !Ref KeyPairName         
+      Tags:
+        - Key: Name
+          Value: !Sub '${SiteName}-EnghouseSBC-SECONDARY'
+        
+      UserData:
+         Fn::Base64: 
+          !Sub |
+              #!/bin/bash              
+              sed -i "s/.*PasswordAuthentication.*/PasswordAuthentication yes/g" /etc/ssh/sshd_config
+              sudo service sshd restart
+              cd /tmp
+              wget https://github.com/kg-ja/myscripts-enghouse/raw/main/sbc_basic_info.sh
+              wget https://github.com/kg-ja/myscripts-enghouse/raw/main/glassfish_restart.sh
+              chmod 755 sbc_basic_info.sh glassfish_restart.sh
+              cp sbc_basic_info.sh /archive/home/sysadmin/
+              cp glassfish_restart.sh /archive/home/sysadmin/
+
+
+  
+
+Outputs:
+
+  AMIID:
+    Value: !Ref AMIChoice
+    Description: The AMI ID of the created SBC Instances
+    
+  BN1InstanceID:
+    Value: !Ref BN1Instance
+    Description: The Instance ID of the created SBC Primary Instance
+  BN1UtilityIP:
+    Value: !GetAtt BN1Instance.PrivateIp
+    Description: The Private MGMT Utility IP address of the SBC Primary Instance 
+    
+  BN1WEBLOGIN:
+    Value: !Join [ "", [ 'https://', !Ref BN1ManagementUtilityIP] ]
+    Description: The GUI address to login to Primary SBC for deployment     
+ 
+    
+
+  BN2InstanceID:
+    Value: !Ref BN2Instance
+    Description: The Instance ID of the created SBC Secondary Instance
+  BN2UtilityIP:
+    Value: !GetAtt BN2Instance.PrivateIp
+    Description: The Private MGMT Utility IP address of the SBC Secondary instance 
+    
+  BN2WEBLOGIN:
+    Value: !Join [ "", [ 'https://', !Ref BN2ManagementUtilityIP] ]
+    Description: The GUI address to login to Secondary SBC for deployment
+    
+    
+  BNPublicTraffic:
+    Value: !Select [ 0, !GetAtt BN1Eth1.SecondaryPrivateIpAddresses]
+    Description: The Public Floating side Traffic IP address of the SBC Cluster
+  BNPrivateTraffic:
+    Value: !Select [ 0, !GetAtt BN1Eth2.SecondaryPrivateIpAddresses]
+    Description: The Private Floating side Traffic IP address of the SBC Cluster
+    
+  
+  BNFLWEBLOGIN:
+    Value: !Join [ "", [ 'https://', !Ref BNManagementFloatingIP] ]
+    Description: The FLOATING GUI address to login to SBC Cluster for Management
+    
+    
+  
+ 
