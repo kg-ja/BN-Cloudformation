@@ -174,5 +174,5 @@ Outputs:
     Description: The GUI address to login to EMS emsadmin/emsadm
    EMSUtilityIP:
     Value: !GetAtt EMSInstance.PrivateIp
-    Description: The Private IP address of the EMS instance root/m4bnEt01
+    Description: The Private IP address of the EMS instance 
    
