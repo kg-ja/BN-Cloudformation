@@ -20,7 +20,7 @@ Parameters:
   AMIChoice:
     Type: AWS::EC2::Image::Id
     Description: AMI used for ec2 instance
-    Default: ami-0f9138d2171c1b3e0
+    Default: ami-06df271ee2d8a084b
     
   
   SiteName:
