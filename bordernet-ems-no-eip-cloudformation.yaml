@@ -35,8 +35,7 @@ Parameters:
     Type: 'AWS::EC2::Subnet::Id'
     
   BNEMSManagementIP:
-    Type: String
-    Default: replace me with IP
+    Type: String   
     Description: Management IP assigned to BN EMS
     MinLength: 7
     MaxLength: 15
