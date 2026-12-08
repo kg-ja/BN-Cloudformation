@@ -31,19 +31,28 @@ Parameters:
     Description: Choose the MGMT subnet to attach with the EC2 Instance
     Type: 'AWS::EC2::Subnet::Id'
   BN1ManagementUtilityIP:
-    Type: String
-    Default: replace-me-with-ip
+    Type: String    
     Description: Management Utility IP assigned to BN1 Primary SBC
+    MinLength: 7
+    MaxLength: 15
+    AllowedPattern: '(?:(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])'
+    ConstraintDescription: Must be a valid IPv4 address (e.g., 192.168.3.15) without a CIDR prefix
 
   BNManagementFloatingIP:
-    Type: String
-    Default: replace-me-with-ip
+    Type: String    
     Description: Management floating IP initially assigned to BN1 Primary SBC
+    MinLength: 7
+    MaxLength: 15
+    AllowedPattern: '(?:(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])'
+    ConstraintDescription: Must be a valid IPv4 address (e.g., 192.168.3.15) without a CIDR prefix
 
   BN2ManagementUtilityIP:
-    Type: String
-    Default: replace-me-with-ip
+    Type: String    
     Description: Management Utility IP assigned to BN2 Secondary SBC
+    MinLength: 7
+    MaxLength: 15
+    AllowedPattern: '(?:(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])'
+    ConstraintDescription: Must be a valid IPv4 address (e.g., 192.168.3.15) without a CIDR prefix
 
 
     
@@ -52,20 +61,29 @@ Parameters:
     Type: 'AWS::EC2::Subnet::Id'
     
   BN1PublicTrafficIP:
-    Type: String
-    Default: replace-me-with-ip
+    Type: String   
     Description: Static Traffic IP assigned to BN1 Primary SBC
+    MinLength: 7
+    MaxLength: 15
+    AllowedPattern: '(?:(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])'
+    ConstraintDescription: Must be a valid IPv4 address (e.g., 192.168.3.15) without a CIDR prefix
 
   BNPublicTrafficFloatingIP:
-    Type: String
-    Default: replace-me-with-ip
+    Type: String    
     Description: Public Traffic floating IP initially assigned to BN1, this is where traffic is sent from and received
+    MinLength: 7
+    MaxLength: 15
+    AllowedPattern: '(?:(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])'
+    ConstraintDescription: Must be a valid IPv4 address (e.g., 192.168.3.15) without a CIDR prefix
 
 
   BN2PublicTrafficIP:
-    Type: String
-    Default: replace-me-with-ip
+    Type: String   
     Description: Static Traffic IP assigned to  BN2 Secondary SBC
+    MinLength: 7
+    MaxLength: 15
+    AllowedPattern: '(?:(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])'
+    ConstraintDescription: Must be a valid IPv4 address (e.g., 192.168.3.15) without a CIDR prefix
     
     
     
@@ -74,19 +92,28 @@ Parameters:
     Type: 'AWS::EC2::Subnet::Id'  
     
   BN1PrivateTrafficIP:
-    Type: String
-    Default: replace-me-with-ip
+    Type: String    
     Description: Static Traffic IP assigned to BN1 Primary SBC
+    MinLength: 7
+    MaxLength: 15
+    AllowedPattern: '(?:(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])'
+    ConstraintDescription: Must be a valid IPv4 address (e.g., 192.168.3.15) without a CIDR prefix
 
   BNPrivateTrafficFloatingIP:
-    Type: String
-    Default: replace-me-with-ip
+    Type: String    
     Description: Private Traffic floating IP initially assigned to BN1, this is where traffic is sent from and received
+    MinLength: 7
+    MaxLength: 15
+    AllowedPattern: '(?:(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])'
+    ConstraintDescription: Must be a valid IPv4 address (e.g., 192.168.3.15) without a CIDR prefix
 
   BN2PrivateTrafficIP:
-    Type: String
-    Default: replace-me-with-ip
-    Description: Static Traffic IP assigned to BN2 Secondary SBC   
+    Type: String    
+    Description: Static Traffic IP assigned to BN2 Secondary SBC
+    MinLength: 7
+    MaxLength: 15
+    AllowedPattern: '(?:(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])'
+    ConstraintDescription: Must be a valid IPv4 address (e.g., 192.168.3.15) without a CIDR prefix
        
    
     
