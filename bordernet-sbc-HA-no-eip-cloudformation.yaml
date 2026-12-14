@@ -303,9 +303,9 @@ Resources:
               cd /tmp
               wget https://github.com/kg-ja/myscripts-enghouse/raw/main/sbc_basic_info.sh
               wget https://github.com/kg-ja/myscripts-enghouse/raw/main/glassfish_restart.sh
-              chmod 755 sbc_basic_info.sh glassfish_restart.sh
-              cp sbc_basic_info.sh /archive/home/sysadmin/
-              cp glassfish_restart.sh /archive/home/sysadmin/
+              wget https://github.com/kg-ja/myscripts-enghouse/raw/main/aws-resource-discovery-sbc.sh
+              chmod 755 *.sh
+              cp *.sh /archive/home/sysadmin/
 
   BN2Instance:
     Type: 'AWS::EC2::Instance'

@@ -155,8 +155,9 @@ Resources:
               sudo service sshd restart
               cd /tmp
               wget https://github.com/kg-ja/myscripts-enghouse/raw/main/ems_basic_info.sh
-              chmod 755 ems_basic_info.sh
-              cp ems_basic_info.sh /home/
+              wget https://github.com/kg-ja/myscripts-enghouse/raw/main/aws-resource-discovery.sh
+              chmod 755 *.sh
+              cp *.sh /home/
           
       
 
