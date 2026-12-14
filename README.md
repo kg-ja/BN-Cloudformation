@@ -10,7 +10,8 @@ SBC secondary IP for Mgmt subnet (floating IP) is used for GUI management after 
 
 This is a sample cloudformation script
 
-If you do not have an EC2 role specific for SBC you can run DEPLOY BN ROLE cloudformation script first which creates BordernetRoleEC2 role
+If you do not have an EC2 role specific for SBC you can run DEPLOYBNROLE cloudformation script first which creates BordernetRoleEC2 role
+If you do not have an EC2 role specific for SBC-EMS you can run DEPLOYBNEMSROLE cloudformation script first which creates BordernetEMSRoleEC2 role
 
 You will be prompted to enter all of the below Parameters:
 
