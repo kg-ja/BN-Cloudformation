@@ -20,7 +20,7 @@ Parameters:
   AMIChoice:
     Type: AWS::EC2::Image::Id
     Description: AMI used for ec2 instance
-    Default: ami-06df271ee2d8a084b
+    Default: ami-0f9138d2171c1b3e0
     
   
   SiteName:
@@ -75,7 +75,7 @@ Metadata:
       SecurityGroupID:
         default: SecurityGroup
 Resources:
-  BNHARole:
+  BNEMSRole:
     Type: 'AWS::IAM::Role'
     Properties:
       RoleName: !Sub '${SiteName}-BNEMS'
@@ -97,19 +97,26 @@ Resources:
         Version: 2012-10-17
         Statement:
           - Action:
-              - 'ec2:AssignPrivateIpAddresses'
+              - 'ec2:AssignPrivateIpAddresses'           
+              - 'ec2:DescribeVpcs'
+              - 'ec2:DescribeSubnets'
+              - 'ec2:DescribeSecurityGroups'
+              - 'ec2:DescribeAddresses'
+              - 'ec2:DescribeNetworkInterfaces'
               - 'ec2:DescribeInstances'
+              - 'ec2:DescribeKeyPairs'
+              - 'ec2:DescribeInstanceAttribute'            
               - 'iam:ListRoles'
             Effect: Allow
             Resource: '*'
       Roles:
-        - !Ref BNHARole
-  BNInstanceProfile:
+        - !Ref BNEMSRole
+  BNEMSInstanceProfile:
     Type: 'AWS::IAM::InstanceProfile'
     Properties:
       Path: /
       Roles:
-        - !Ref BNHARole
+        - !Ref BNEMSRole
   
   EMSEth0:
     Type: 'AWS::EC2::NetworkInterface'
@@ -138,7 +145,7 @@ Resources:
       MetadataOptions:
         HttpTokens: required        
         HttpEndpoint: enabled
-      IamInstanceProfile: !Ref BNInstanceProfile     
+      IamInstanceProfile: !Ref BNEMSInstanceProfile     
       NetworkInterfaces:
         - NetworkInterfaceId: !Ref EMSEth0
           DeviceIndex: '0'
@@ -178,5 +185,5 @@ Outputs:
     Description: The GUI address to login to EMS emsadmin/emsadm
    EMSUtilityIP:
     Value: !GetAtt EMSInstance.PrivateIp
-    Description: The Private IP address of the EMS instance 
+    Description: The Private IP address of the EMS instance root/m4bnEt01
    
