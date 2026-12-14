@@ -1,0 +1,49 @@
+AWSTemplateFormatVersion: 2010-09-09
+Description: AWS Cloud Formation template to create BN EMSRole
+Parameters:
+  AvailabilityZone:
+    Description: select the Availability Zone to launch the SBC Instance
+    Type: 'AWS::EC2::AvailabilityZone::Name'  
+    Default: us-east-1a
+ 
+Resources:
+
+  BordernetEMSRole:
+    Type: 'AWS::IAM::Role'
+    Properties:
+      RoleName: BordernetEMSRoleEC2
+      AssumeRolePolicyDocument:
+        Version: 2012-10-17
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service:
+                - ec2.amazonaws.com
+            Action:
+              - 'sts:AssumeRole'
+      Path: /
+  RolePolicies:
+    Type: 'AWS::IAM::Policy'
+    Properties:
+      PolicyName: root
+      PolicyDocument:
+        Version: 2012-10-17
+        Statement:
+          - Action:
+              - 'ec2:AssignPrivateIpAddresses'           
+              - 'ec2:DescribeVpcs'
+              - 'ec2:DescribeSubnets'
+              - 'ec2:DescribeSecurityGroups'
+              - 'ec2:DescribeAddresses'
+              - 'ec2:DescribeNetworkInterfaces'
+              - 'ec2:DescribeInstances'
+              - 'ec2:DescribeKeyPairs'
+              - 'ec2:DescribeInstanceAttribute'            
+              - 'iam:ListRoles'
+             
+            Effect: Allow
+            Resource: '*'
+      Roles:
+        - !Ref BordernetEMSRole
+
+  

@@ -38,6 +38,8 @@ Resources:
               - 'ec2:DescribeAddresses'
               - 'ec2:DescribeInstances'
               - 'ec2:DescribeInstanceAttribute'
+              - 'ec2:DescribeKeyPairs'
+              - 'ec2:DescribeVpcs'
               - 'ec2:ModifyInstanceAttribute'
               - 'ec2:StopInstances'
               - 'ec2:StartInstances'
