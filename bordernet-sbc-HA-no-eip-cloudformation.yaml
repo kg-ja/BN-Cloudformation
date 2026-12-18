@@ -12,8 +12,8 @@ Parameters:
       - c6i.xlarge
       - c6i.2xlarge
       - c6i.4xlarge
-      - c6i.9xlarge
-      - c6i.18xlarge
+      - c6i.8xlarge
+      - c6i.12xlarge 
     Description: The instance type for ec2 instance
     
   AMIChoice:
