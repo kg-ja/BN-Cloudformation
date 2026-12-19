@@ -64,3 +64,4 @@ SBC-EMS - bordernet-ems-no-eip-cloudformation.yaml
 		  - BNEMSManagementIP          -
           - SecurityGroupID
           - KeyPairName
+		  - BordernetEMSIAMRole
