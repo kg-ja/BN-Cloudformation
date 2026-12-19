@@ -61,7 +61,7 @@ SBC-EMS - bordernet-ems-no-eip-cloudformation.yaml
           - SiteName
           - InstanceType
           - MGMTSubnet
-		  - BNEMSManagementIP          -
+		- BNEMSManagementIP          -
           - SecurityGroupID
           - KeyPairName
-		  - BordernetEMSIAMRole
+		- BordernetEMSIAMRole
