@@ -1,0 +1,146 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: AWS Cloud Formation template to launch SBC EMS
+
+Parameters:
+  AvailabilityZone:
+    Description: Select the Availability Zone to launch the Instance
+    Type: AWS::EC2::AvailabilityZone::Name
+
+  InstanceType:
+    Type: String
+    Default: c6i.2xlarge
+    AllowedValues:
+      - c6i.xlarge
+      - c6i.2xlarge
+      - c6i.4xlarge
+      - c6i.8xlarge
+      - c6i.12xlarge
+    Description: The instance type for ec2 instance
+
+  AMIChoice:
+    Type: AWS::EC2::Image::Id
+    Description: AMI used for ec2 instance
+    Default: ami-06df271ee2d8a084b
+
+  SiteName:
+    Type: String
+    Default: replace-me-with-uniquename
+    Description: Enter the site name (e.g., toronto, nyc, london)
+    AllowedPattern: '[a-zA-Z0-9-]+'
+
+  MGMTSubnet:
+    Description: Choose the MGMT subnet to attach with the EC2 Instance
+    Type: AWS::EC2::Subnet::Id
+
+  BNEMSManagementIP:
+    Type: String
+    Description: Management IP assigned to BN EMS
+    MinLength: 7
+    MaxLength: 15
+    AllowedPattern: '(?:(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])'
+    ConstraintDescription: Must be a valid IPv4 address (e.g., 192.168.3.15) without a CIDR prefix.
+
+  SecurityGroupID:
+    Description: Select the Security Group for EC2 Instance
+    Type: AWS::EC2::SecurityGroup::Id
+
+  KeyPairName:
+    Description: Select the key pair for EC2 Instance
+    Type: AWS::EC2::KeyPair::KeyName
+
+  BordernetEMSIAMRole:
+    Description: The name of an existing IAM role to use for the EMS (not the ARN)
+    Type: String
+
+Metadata:
+  'AWS::CloudFormation::Interface':
+    ParameterGroups:
+      - Label:
+          default: Network Configuration
+        Parameters:
+          - AMIChoice
+          - SiteName
+          - AvailabilityZone
+          - InstanceType
+          - MGMTSubnet
+          - BNEMSManagementIP
+          - SecurityGroupID
+          - KeyPairName
+          - BordernetEMSIAMRole
+    ParameterLabels:
+      SecurityGroupID:
+        default: SecurityGroup
+
+Resources:
+  BNEMSInstanceProfile:
+    Type: AWS::IAM::InstanceProfile
+    Properties:
+      Path: /
+      Roles:
+        - !Ref BordernetEMSIAMRole
+
+  EMSEth0:
+    Type: AWS::EC2::NetworkInterface
+    Properties:
+      Description: BNEMS-MGMT
+      GroupSet:
+        - !Ref SecurityGroupID
+      PrivateIpAddresses:
+        - PrivateIpAddress: !Ref BNEMSManagementIP
+          Primary: true
+      SourceDestCheck: true
+      SubnetId: !Ref MGMTSubnet
+      Tags:
+        - Key: Name
+          Value: !Sub '${SiteName}-BNEMS-MGMT'
+        - Key: Interface
+          Value: !Sub '${SiteName}-EMSEth0'
+
+  EMSInstance:
+    Type: AWS::EC2::Instance
+    Properties:
+      AvailabilityZone: !Ref AvailabilityZone
+      InstanceType: !Ref InstanceType
+      MetadataOptions:
+        HttpTokens: required
+        HttpEndpoint: enabled
+      IamInstanceProfile: !Ref BNEMSInstanceProfile
+      NetworkInterfaces:
+        - NetworkInterfaceId: !Ref EMSEth0
+          DeviceIndex: '0'
+      ImageId: !Ref AMIChoice
+      KeyName: !Ref KeyPairName
+      Tags:
+        - Key: Name
+          Value: !Sub '${SiteName}-EnghouseSBC-EMS'
+      UserData:
+        Fn::Base64: !Sub |
+          #!/bin/bash
+          sed -i "s/.*PasswordAuthentication.*/PasswordAuthentication yes/g" /etc/ssh/sshd_config
+          sudo service sshd restart
+          cd /tmp
+          wget https://github.com/kg-ja/myscripts-enghouse/raw/main/ems_basic_info.sh
+          wget https://github.com/kg-ja/myscripts-enghouse/raw/main/aws-resource-discovery.sh
+          chmod 755 ems_basic_info.sh aws-resource-discovery.sh
+          cp ems_basic_info.sh aws-resource-discovery.sh /home
+
+Outputs:
+  EMSInstanceID:
+    Value: !Ref EMSInstance
+    Description: The Instance ID of the created EMS Instance
+
+  AMIID:
+    Value: !Ref AMIChoice
+    Description: The AMI ID of the created EMS Instance
+
+  SecurityGroupId:
+    Value: !Ref SecurityGroupID
+    Description: The security group ID of the created EMS instance
+
+  EMSWEBLOGIN:
+    Value: !Join ['', ['https://', !Ref BNEMSManagementIP, ':8443']]
+    Description: The GUI address to log in to EMS
+
+  EMSUtilityIP:
+    Value: !GetAtt EMSInstance.PrivateIp
+    Description: The Private IP address of the EMS instance
