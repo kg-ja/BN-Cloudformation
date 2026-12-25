@@ -121,8 +121,8 @@ Resources:
           cd /tmp
           wget https://github.com/kg-ja/myscripts-enghouse/raw/main/ems_basic_info.sh
           wget https://github.com/kg-ja/myscripts-enghouse/raw/main/aws-resource-discovery-sbcems.sh
-          chmod 755 ems_basic_info.sh aws-resource-discovery.sh
-          cp ems_basic_info.sh aws-resource-discovery.sh /home
+          chmod 755 *.sh
+          cp *.sh /home/
 
 Outputs:
   EMSInstanceID:
